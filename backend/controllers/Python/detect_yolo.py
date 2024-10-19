@@ -7,7 +7,7 @@ import os
 import json
 
 # Load YOLO model
-model = YOLO("/Yolo-Weights/yolov8l.pt")
+model = YOLO("Yolo-Weights/yolov8l.pt")
 
 # Class names for the detected objects
 classNames = ["person", "bicycle", "car", "motorbike", "aeroplane", "bus", "train", "truck", 
