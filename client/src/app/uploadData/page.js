@@ -9,22 +9,22 @@ const CreateUser = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-    
+
         const formData = new FormData();
         formData.append('name', name);
         formData.append('age', age);
-        
+
         // Append all selected images to the FormData
         images.forEach((image) => {
             formData.append('images', image); // 'images' is the key for multiple files
         });
-    
+
         try {
-            const response = await fetch('http://localhost:3001/api/v1/users/create', {
+            const response = await fetch('http://localhost:3001/api/v1/multer/create', {
                 method: 'POST',
                 body: formData,
             });
-    
+
             const data = await response.json();
             if (response.ok) {
                 setMessage('User created successfully!');
@@ -77,17 +77,17 @@ const CreateUser = () => {
                         />
                     </div>
                     <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => setImages(Array.from(e.target.files))} // Assuming you're handling multiple files
-                            required
-                            multiple // Allow multiple file uploads
-                            name="images" // Set the name attribute to match your Multer configuration
-                            className="mt-1 block w-full p-2 border border-[#3a3a52] rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
-                        />
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setImages(Array.from(e.target.files))} // Assuming you're handling multiple files
+                        required
+                        multiple // Allow multiple file uploads
+                        name="images" // Set the name attribute to match your Multer configuration
+                        className="mt-1 block w-full p-2 border border-[#3a3a52] rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                    />
 
-                    <button 
-                        type="submit" 
+                    <button
+                        type="submit"
                         className="w-full h-12 inline-flex items-center justify-center rounded-md border border-[#2a2a3d] bg-[linear-gradient(110deg,#0d0d12,45%,#1a1a22,55%,#0d0d12)] bg-[length:200%_100%] px-6 font-medium text-slate-400 transition-colors hover:text-white"
                     >
                         Create User
