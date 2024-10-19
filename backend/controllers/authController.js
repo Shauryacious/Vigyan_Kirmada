@@ -8,20 +8,32 @@ const catchAsync = require("./../utils/catchAsync");
 const Email = require("./../utils/email");
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
-// Define storage for the images
-// Define storage for the images
+const uploadPath = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadPath)) {
+    fs.mkdirSync(uploadPath);
+}
+
+// Set up Multer storage with dynamic directory creation
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/');
+        // Extract the name from the request (assuming it's sent in the body)
+        const personName = req.body.name || 'default'; // Use a default name if not provided
+        const dir = path.join(uploadPath, personName); // Create a directory based on the person's name
+
+        // Create the directory if it doesn't exist
+        fs.mkdirSync(dir, { recursive: true });
+        
+        cb(null, dir); // Use the new directory
     },
     filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`);
+        cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`); // Keep original extension
     }
 });
 
-// Create the multer instance with file filtering
+// Update here
 exports.upload = multer({
     storage: storage,
     fileFilter: (req, file, cb) => {
@@ -36,17 +48,18 @@ exports.upload = multer({
         }
     },
 });
-
 exports.createPerson = async (req, res) => {
     try {
         const { name, age } = req.body;
-        const image = req.file ? req.file.path : null; // Get the image path from the uploaded file
+        
+        // Get the paths of all uploaded images
+        const images = req.files.map(file => file.path); // Use req.files for multiple files
 
         // Create a new person record in the database
         const newPerson = await Person.create({
             name,
             age,
-            image,
+            images, // Store the array of image paths
         });
 
         res.status(201).json({
@@ -63,6 +76,7 @@ exports.createPerson = async (req, res) => {
         });
     }
 };
+
 
 const signToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
