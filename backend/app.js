@@ -7,7 +7,7 @@ const morgan = require("morgan"); // Import morgan
 const userRouter = require("./routes/userRoutes");
 const viewRouter = require("./routes/viewRoutes");
 const multerRouter = require("./routes/multerRoutes");
-const pythonRoute=require('./routes/pythonRoute');
+
 const app = express();
 
 const corsOption = {
@@ -23,6 +23,5 @@ app.use(morgan('dev')); // Use morgan to log requests
 app.use("/", viewRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/multer", multerRouter);
-app.use("/python", pythonRoute);
 
 module.exports = app;
