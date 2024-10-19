@@ -1,14 +1,15 @@
 "use client";
 import { useState, useEffect } from 'react';
 import Cookies from 'js-cookie';
-
+import { useRouter } from 'next/navigation';
 
 const CreateUser = () => {
     const [name, setName] = useState('');
     const [age, setAge] = useState('');
     const [images, setImages] = useState([]); // Changed to handle multiple images
     const [message, setMessage] = useState('');
-    const [messageColor, setMessageColor] = useState(''); // To handle message color
+    const [messageColor, setMessageColor] = useState('');
+    const router = useRouter(); // To handle message color
       // Check for authToken and redirect if not found
       useEffect(() => {
         const token = Cookies.get('authToken'); 
