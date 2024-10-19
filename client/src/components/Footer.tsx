@@ -4,13 +4,13 @@ function Footer() {
   const quickLinks = [
     { href: "#", label: "Home" },
     { href: "#", label: "About" },
-    { href: "#", label: "Matches" },
+    { href: "#", label: "Upload Faces" },
     { href: "#", label: "FAQs" },
   ];
 
   const socialLinks = [
-    { href: "#", label: "Facebook" },
-    { href: "#", label: "Twitter" },
+    { href: "#", label: "LinkedIn" },
+    { href: "#", label: "GitHub" },
   ];
 
   return (
@@ -18,12 +18,15 @@ function Footer() {
       <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-4 sm:px-6 lg:px-8">
         <div>
           <h2 className="text-white text-lg font-semibold mb-4">
-            About Football Predictor
+            About Vision for All
           </h2>
           <p className="mb-4">
-            Football Predictor is your go-to platform for analyzing and
-            predicting the outcomes of football matches. Our model is built on
-            advanced algorithms to provide you with accurate insights.
+            Vision for All is a revolutionary platform that leverages computer
+            vision technology to assist the visually impaired. Our system helps
+            recognize faces and objects, providing real-time audio descriptions
+            to users through a speaker. This website also enables users to
+            upload more faces with corresponding names to enhance recognition
+            capabilities.
           </p>
         </div>
         <div>
@@ -43,7 +46,7 @@ function Footer() {
         </div>
         <div>
           <h2 className="text-white text-lg font-semibold mb-4">
-            Join the Community
+            Connect with Us
           </h2>
           <div className="flex space-x-4">
             {socialLinks.map((link) => (
@@ -59,12 +62,12 @@ function Footer() {
         </div>
         <div>
           <h2 className="text-white text-lg font-semibold mb-4">Contact</h2>
-          <p>Football Predictor</p>
-          <p>Email: support@footballpredictor.com</p>
+          <p>Vision for All Project</p>
+          <p>Email: arunrathaur92.6@gmial.com</p>
         </div>
       </div>
       <p className="text-center text-xs pt-8">
-        © 2024 Football Predictor. All rights reserved.
+        © 2024 Vision for All. All rights reserved.
       </p>
     </footer>
   );

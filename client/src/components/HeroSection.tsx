@@ -9,6 +9,7 @@ import { FaArrowRight } from "react-icons/fa";
 import Image from "next/image";
 import { useCookies } from 'react-cookie';
 import Model from "@/app/spline/page";
+import DownloadComponent from "./ui/download-component";
 
 const socialMediaLinks = [
   { href: "https://www.facebook.com", icon: <FaFacebook size={24} /> },
@@ -48,12 +49,12 @@ function HeroSection() {
 
   return (
     <div className="h-auto md:h-[50rem] w-full rounded-md flex flex-col items-center justify-center relative overflow-hidden mx-auto py-10 md:py-0">
-      <div className="absolute top-0 left-0 w-full h-full z-0">
+      <div className="absolute top-0 left-0 w-full h-full z-0" style={{position:'relative',left:'300px',top:"0px"}}>
         <Model />
       </div>
       <div className="absolute top-11 left-10 z-20">
         <Link href="/">
-          <Image src="/logo.png" alt="Left Image" width={150} height={150} />
+          <Image src="/logo2.png" alt="Left Image" width={150} height={150} />
         </Link>
       </div>
       <div className="absolute bottom-10 left-12 z-20 flex flex-col space-y-4">
@@ -121,7 +122,7 @@ function HeroSection() {
         )}
       </div>
 
-      <div className="p-4 relative z-10 w-full text-center">
+      <div className="p-4 relative z-10 text-center" style={{position:'absolute',top:"-100px",left:'200px'}}>
         <h1 className="mt-60 mb-5 md:mt-60 text-2xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
           Welcome to
         </h1>
@@ -143,6 +144,11 @@ function HeroSection() {
               </button>
             </Link>
           ))}
+        </div>
+        <div style={{display:"flex",justifyContent:'center'}}>
+        <button type="button" className="homebutton" >
+          <DownloadComponent/>
+        </button>
         </div>
       </div>
     </div>

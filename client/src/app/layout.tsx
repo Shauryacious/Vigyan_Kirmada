@@ -27,6 +27,7 @@ export default function RootLayout({
           </SessionProvider>
         </ThemeProvider>
       </body>
+      
     </html>
   );
 }
