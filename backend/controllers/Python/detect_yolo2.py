@@ -1,14 +1,17 @@
 from ultralytics import YOLO
 import cv2
-import sys  # Import sys to fix the exit error
+import sys  # Import sys to handle system exit
 import json
-from class_names import classNames 
+from class_names import classNames  # Import your class names from a separate file
 
 # Load YOLO model
 model = YOLO("Yolo-Weights/yolov8l.pt")
 
-# Use the camera (0 is the default camera)
-cap = cv2.VideoCapture(0)
+# Use video stream URL (replace with your desired video stream URL)
+stream_url = "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+
+# Open video stream
+cap = cv2.VideoCapture(stream_url)
 
 if not cap.isOpened():
     print(json.dumps({"error": "Could not open video stream"}))
@@ -16,11 +19,11 @@ if not cap.isOpened():
     sys.exit(1)
 
 while True:
-    # Capture frame-by-frame from the camera
+    # Capture frame-by-frame from the video stream
     ret, frame = cap.read()
 
     if not ret:
-        print(json.dumps({"error": "Failed to grab frame"}))
+        print(json.dumps({"error": "Failed to grab frame from stream"}))
         break
 
     # Run YOLO model on the current frame
