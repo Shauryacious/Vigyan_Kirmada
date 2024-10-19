@@ -18,8 +18,8 @@ const socialMediaLinks = [
 ];
 
 const mainButtons = [
-  { href: "/form", text: "Upload Images", icon: <FaArrowRight size={16} /> },
-  { href: "/form", text: "Dashboard", icon: <FaArrowRight size={16} /> },
+  { href: "/uploadData", text: "Add Person", icon: <FaArrowRight size={16} /> },
+  { href: "/dashboard", text: "Dashboard", icon: <FaArrowRight size={16} /> },
 ];
 
 function HeroSection() {
