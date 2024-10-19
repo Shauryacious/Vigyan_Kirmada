@@ -5,7 +5,7 @@ import math
 import sys
 import os
 import json
-from class_names import classNames  # Import classNames from the new file
+from class_names import classNames 
 
 # Load YOLO model
 model = YOLO("Yolo-Weights/yolov8l.pt")
