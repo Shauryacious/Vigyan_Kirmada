@@ -1,13 +1,13 @@
 # python/detect_yolo.py
 from ultralytics import YOLO
 import cv2
-import cvzone
 import math
 import sys
 import os
+import json
 
 # Load YOLO model
-model = YOLO("../Yolo-Weights/yolov8l.pt")
+model = YOLO("/Yolo-Weights/yolov8l.pt")
 
 # Class names for the detected objects
 classNames = ["person", "bicycle", "car", "motorbike", "aeroplane", "bus", "train", "truck", 
@@ -27,7 +27,7 @@ classNames = ["person", "bicycle", "car", "motorbike", "aeroplane", "bus", "trai
 image_path = sys.argv[1]
 
 if not os.path.exists(image_path):
-    print(f"Error: File {image_path} not found.")
+    print(json.dumps({"error": f"File {image_path} not found."}))
     sys.exit(1)
 
 # Load the image
@@ -42,14 +42,9 @@ detected_objects = []
 for r in results:
     boxes = r.boxes
     for box in boxes:
-        # Confidence score
-        conf = math.ceil((box.conf[0] * 100)) / 100
-
         # Class name
         cls = int(box.cls[0])
-        label = f'{classNames[cls]} {conf}'
+        detected_objects.append(classNames[cls])
 
-        detected_objects.append(label)
-
-# Print detected objects to stdout
-print(detected_objects)
+# Return detected objects as JSON
+print(json.dumps({"detected_objects": detected_objects}))

@@ -2,10 +2,10 @@
 
 const Person = require("./../models/imageData");
 const AppError = require("./../utils/appError");
-
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { exec } = require('child_process');
 
 const uploadPath = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadPath)) {
@@ -15,14 +15,9 @@ if (!fs.existsSync(uploadPath)) {
 // Set up Multer storage with dynamic directory creation
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        // Extract the name from the request (assuming it's sent in the body)
-        const personName = req.body.name || 'default'; // Use a default name if not provided
-        const dir = path.join(uploadPath, personName); // Create a directory based on the person's name
-
-        // Create the directory if it doesn't exist
+        const dir = uploadPath;
         fs.mkdirSync(dir, { recursive: true });
-
-        cb(null, dir); // Use the new directory
+        cb(null, dir);
     },
     filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -30,7 +25,6 @@ const storage = multer.diskStorage({
     }
 });
 
-// Update here
 exports.upload = multer({
     storage: storage,
     fileFilter: (req, file, cb) => {
@@ -41,36 +35,36 @@ exports.upload = multer({
         if (extname && mimetype) {
             return cb(null, true);
         } else {
-            cb(new AppError('Error: File upload only supports the following filetypes - ' + fileTypes, 400), false);
+            cb(new AppError('Error: Invalid file type', 400), false);
         }
     },
 });
-exports.createPerson = async (req, res) => {
+
+exports.detectObjects = async (req, res) => {
     try {
-        const { name, age } = req.body;
+        // Get the path of the uploaded image
+        const imagePath = req.file.path;
 
-        // Get the paths of all uploaded images
-        const images = req.files.map(file => file.path); // Use req.files for multiple files
+        // Call the Python YOLO script to detect objects
+        exec(`python3 python/detect_yolo.py ${imagePath}`, (error, stdout, stderr) => {
+            if (error) {
+                console.error(`Error: ${stderr}`);
+                return res.status(500).json({ status: 'fail', message: 'YOLO detection failed' });
+            }
 
-        // Create a new person record in the database
-        const newPerson = await Person.create({
-            name,
-            age,
-            images, // Store the array of image paths
-        });
+            const result = JSON.parse(stdout);
 
-        res.status(201).json({
-            status: 'success',
-            data: {
-                newPerson,
-            },
+            // Return detected objects to the client
+            res.status(200).json({
+                status: 'success',
+                detected_objects: result.detected_objects,
+            });
         });
     } catch (error) {
         console.error(error);
         res.status(500).json({
             status: 'fail',
-            message: 'An error occurred while creating the person',
+            message: 'An error occurred while detecting objects',
         });
     }
 };
-
