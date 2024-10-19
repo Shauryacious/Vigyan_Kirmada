@@ -6,7 +6,7 @@ const connectDB = require('./configuration/connectDB');
 
 dotenv.config({ path: "./config.env" });
 
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 3001;
 const server = app.listen(port, () => {
     console.log(`App is running on port ${port} in '${process.env.NODE_ENV}' mode`);
 });

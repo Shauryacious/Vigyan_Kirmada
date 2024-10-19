@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useCookies } from "react-cookie";
+import Cookies from "js-cookie"; // Import js-cookie
 import { useRouter } from "next/navigation";
 
 function SignupPage() {
@@ -10,7 +10,6 @@ function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [cookies, setCookie] = useCookies(["authToken"]);
   const router = useRouter();
 
   const handleSignup = async () => {
@@ -40,7 +39,7 @@ function SignupPage() {
 
     try {
       // Make POST request to signup API
-      const response = await fetch("http://localhost:3002/auth/", {
+      const response = await fetch("http://localhost:3001/api/v1/users/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -49,16 +48,16 @@ function SignupPage() {
           name: name,
           email: email,
           password: password,
-          phone: 123456789,
+          passwordConfirm: confirmPassword,
         }),
       });
 
       const data = await response.json();
-
-      if (data.success) {
+      console.log("Signup response:", data);
+      if (data.status === "success") {
         // Store authToken in cookie if returned
-        if (data.authToken) {
-          setCookie("authToken", data.authToken, { path: "/", maxAge: 604800 }); // 7 days
+        if (data.jwt_token) {
+          Cookies.set("myauthToken", data.jwt_token, { expires: 7 }); // 7 days
         }
 
         // Redirect to /form page

@@ -1,11 +1,68 @@
 const User = require("./../models/userModel");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
+const Person = require("./../models/imageData");
 //! UTILS
 const AppError = require("./../utils/appError");
 const catchAsync = require("./../utils/catchAsync");
 const Email = require("./../utils/email");
+const multer = require('multer');
+const path = require('path');
+
+// Define storage for the images
+// Define storage for the images
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'uploads/');
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`);
+    }
+});
+
+// Create the multer instance with file filtering
+exports.upload = multer({
+    storage: storage,
+    fileFilter: (req, file, cb) => {
+        const fileTypes = /jpeg|jpg|png|gif/;
+        const extname = fileTypes.test(path.extname(file.originalname).toLowerCase());
+        const mimetype = fileTypes.test(file.mimetype);
+
+        if (extname && mimetype) {
+            return cb(null, true);
+        } else {
+            cb(new AppError('Error: File upload only supports the following filetypes - ' + fileTypes, 400), false);
+        }
+    },
+});
+
+exports.createPerson = async (req, res) => {
+    try {
+        const { name, age } = req.body;
+        const image = req.file ? req.file.path : null; // Get the image path from the uploaded file
+
+        // Create a new person record in the database
+        const newPerson = await Person.create({
+            name,
+            age,
+            image,
+        });
+
+        res.status(201).json({
+            status: 'success',
+            data: {
+                newPerson,
+            },
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            status: 'fail',
+            message: 'An error occurred while creating the person',
+        });
+    }
+};
 
 const signToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });

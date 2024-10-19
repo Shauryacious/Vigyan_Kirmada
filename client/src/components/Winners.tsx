@@ -6,19 +6,19 @@ const winners = [
   {
     id: 1,
     name: "Arun Rathore",
-    designation: "Frontend Developer",
+    designation: "Full Stack Developer",
     image: "/arun.jpeg",
   },
   {
     id: 2,
     name: "Karan Manglani",
-    designation: "Backend Developer",
+    designation: "AI ML Developer",
     image: "/karan.jpeg",
   },
   {
     id: 3,
     name: "Shaurya Bansal",
-    designation: "Full Stack Developer",
+    designation: "Python Developer",
     image: "/shaurya.jpeg",
   },
 ];

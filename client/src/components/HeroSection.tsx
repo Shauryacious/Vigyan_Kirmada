@@ -1,11 +1,14 @@
-'use client'
+'use client';
 import { useState, useEffect } from "react";
+import { signOut, signIn, useSession } from "next-auth/react";
+import Cookies from 'js-cookie';
 import Link from "next/link";
-import { FaDiscord, FaFacebook, FaTwitter, FaInstagram, FaSignOutAlt } from "react-icons/fa";
+import { FaDiscord, FaFacebook, FaTwitter, FaInstagram, FaSignOutAlt, FaGoogle } from "react-icons/fa";
 import { BackgroundBeams } from "./ui/background-beams";
 import { FaArrowRight } from "react-icons/fa";
 import Image from "next/image";
-import { useCookies } from "react-cookie";
+import { useCookies } from 'react-cookie';
+import Model from "@/app/spline/page";
 
 const socialMediaLinks = [
   { href: "https://www.facebook.com", icon: <FaFacebook size={24} /> },
@@ -15,39 +18,42 @@ const socialMediaLinks = [
 ];
 
 const mainButtons = [
-  { href: "/form", text: "Player Evaluation", icon: <FaArrowRight size={16} /> },
-  { href: "/form", text: "Score Prediction", icon: <FaArrowRight size={16} /> },
+  { href: "/form", text: "Upload Images", icon: <FaArrowRight size={16} /> },
+  { href: "/form", text: "Dashboard", icon: <FaArrowRight size={16} /> },
 ];
 
 function HeroSection() {
-  const [cookies, setCookie, removeCookie] = useCookies(["authToken"]);
-  const [authToken, setAuthToken] = useState(null);
+  const { data: session, status } = useSession();
+  const [cookies, setCookie, removeCookie] = useCookies(['authToken']);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [token, setToken] = useState(null); // State to hold token
 
   useEffect(() => {
-    // This code runs only on the client
-    setAuthToken(cookies.authToken || null);
-  }, [cookies.authToken]);
+    // This will run only on the client-side
+    const authToken = Cookies.get('myauthToken');
+    setToken(authToken); // Update state with the token
+    setIsAuthenticated(status === "authenticated" || !!authToken); // Update authenticated state
+  }, [status]);
 
-  const handleLogout = () => {
-    // Clear the token from cookies and update the state
-    removeCookie("authToken");
-    setAuthToken(null);
+  const handleLogout = async () => {
+    await signOut({ redirect: true, callbackUrl: "/" });
+    // Remove the auth token cookie if needed
+    removeCookie("authToken", { path: "/" });
+    Cookies.remove('myauthToken');
   };
 
-  // Conditional buttons based on authToken
-  const ghostButtons = authToken
-    ? [] // No buttons if the user is logged in
-    : [
-        { href: "/login", text: "Login" },
-        { href: "/signup", text: "Sign Up" },
-      ];
+  const handleGoogleSignIn = () => {
+    signIn("google");
+  };
 
   return (
     <div className="h-auto md:h-[50rem] w-full rounded-md flex flex-col items-center justify-center relative overflow-hidden mx-auto py-10 md:py-0">
-      <BackgroundBeams className="absolute top-0 left-0 w-full h-full z-0" />
+      <div className="absolute top-0 left-0 w-full h-full z-0">
+        <Model />
+      </div>
       <div className="absolute top-11 left-10 z-20">
         <Link href="/">
-          <Image src="/logo.png" alt="Left Image" width={60} height={60} />
+          <Image src="/logo.png" alt="Left Image" width={150} height={150} />
         </Link>
       </div>
       <div className="absolute bottom-10 left-12 z-20 flex flex-col space-y-4">
@@ -65,36 +71,68 @@ function HeroSection() {
           </Link>
         ))}
       </div>
-      <div className="absolute top-12 right-12 z-20 flex space-x-4">
-        {authToken ? (
-          <button
-            onClick={handleLogout}
-            className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
-          >
-            Logout <FaSignOutAlt className="ml-2" />
-          </button>
-        ) : (
-          ghostButtons.map((button, index) => (
-            <Link key={index} href={button.href}>
-              <button className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50">
-                {button.text}
+      <div className="absolute top-12 right-12 z-20 flex space-x-4 items-center">
+        {isAuthenticated ? ( // Check if authenticated
+          <>
+            {session&&session.user.image && ( // Check if image is available
+              <Image
+                src={session.user.image}
+                alt="Profile Picture"
+                width={40}
+                height={40}
+                className="rounded-full"
+              />
+            )}
+            <button
+              onClick={handleLogout}
+              className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
+            >
+              Logout <FaSignOutAlt className="ml-2" />
+            </button>
+          </>
+        ) : ( // If not authenticated
+          <>
+            {token ? ( // Check if token exists
+              <button
+                onClick={handleLogout}
+                className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
+              >
+                Logout
               </button>
-            </Link>
-          ))
+            ) : ( // If neither session nor token is present
+              <span>
+                <Link href={'/login'} style={{ paddingRight: '50px' }}>
+                  <button
+                    className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
+                  >
+                    Login
+                  </button>
+                </Link>
+                <Link href={'/signup'}>
+                  <button
+                    className="inline-flex h-10 items-center justify-center rounded-md border border-neutral-300 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors px-4 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
+                  >
+                    Signup
+                  </button>
+                </Link>
+              </span>
+            )}
+          </>
         )}
       </div>
+
       <div className="p-4 relative z-10 w-full text-center">
         <h1 className="mt-60 mb-5 md:mt-60 text-2xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
           Welcome to
         </h1>
         <h1 className="mt-20 md:mt-0 text-6xl md:text-8xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
-          Socculator 1.0
+          Visiniyam
         </h1>
         <h1 className="mt-20 font-normal text-base md:text-lg text-neutral-300 max-w-lg mx-auto">
-          Predict. Improve. Play.
+          Insight. Perceiva. Clarify.
         </h1>
         <h1 className="mt-4 font-normal text-base md:text-2xl text-neutral-300 mx-auto">
-          <b> Advanced AI Model,</b> for Player&apos;s Evaluation
+          <b> See the World Differently—With AI and Sound.</b>
         </h1>
         <div className="mb-4 mt-14 p-4 align-middle">
           {mainButtons.map((button, index) => (
